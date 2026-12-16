@@ -1,0 +1,21 @@
+name: Reprocessar avisos de produtos
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "7,22,37,52 * * * *"
+
+permissions: {}
+jobs:
+  reprocessar:
+    if: github.repository == 'weareghosst/amg-store' && vars.AMG_PUSH_CRON == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Processar avisos pendentes
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          test -n "$CRON_SECRET"
+          curl --fail --silent --show-error --max-time 65 \
+            --header "Authorization: Bearer $CRON_SECRET" \
+            https://www.amgcentrodedistribuicao.com.br/api/cron/notifications

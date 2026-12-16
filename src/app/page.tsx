@@ -5,6 +5,8 @@ import Link from "next/link";
 import { desc, eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import { categories, products } from "@/db/schema";
+import { ProductAlerts } from "@/components/product-alerts";
+import { pushConfigured } from "@/lib/push/firebase";
 import { ProductCard } from "@/components/product-card";
 import { categoryHref } from "@/lib/category-pages";
 import {
@@ -186,6 +188,7 @@ export default async function HomePage() {
             Ver todos →
           </Link>
         </div>
+        {pushConfigured() && <ProductAlerts />}
         {visibleFeatured.length === 0 ? (
           <p className="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center text-slate-500">
             Nenhum produto cadastrado ainda. Acesse o painel admin para começar.

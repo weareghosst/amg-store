@@ -32,6 +32,7 @@ import {
 } from "./icons";
 import type { AuthSession, CatalogResponse, Category, Product } from "./types";
 import { useFavorites } from "./use-favorites";
+import { ProductAlerts } from "./product-alerts";
 import { useCart } from "./use-cart";
 import { correspondeBusca } from "./search";
 
@@ -248,6 +249,7 @@ function HomeScreen({
 
         <section className="section-block">
           <div className="section-title"><div><span className="eyebrow dark">Recém-chegados</span><h2>Novidades</h2></div><button type="button" onClick={() => goTo("catalogo")}>Ver todos</button></div>
+          <ProductAlerts />
           {loading && !catalog ? <LoadingCards /> : <ProductGrid products={(catalog?.products ?? []).slice(0, 8)} favorites={favorites} cart={cart} toggleFavorite={toggleFavorite} addToCart={addToCart} emptyMessage="Nenhum produto cadastrado ainda." />}
         </section>
       </main>
@@ -627,7 +629,32 @@ export function App() {
   }, []);
 
   const productSlug = route.startsWith("produto/") ? decodeURIComponent(route.slice("produto/".length)) : "";
-  const product = productSlug ? catalog?.products.find((item) => item.slug === productSlug) : undefined;
+  const cachedProduct = catalog?.products.find((item) => item.slug === productSlug);
+  const [arrival, setArrival] = useState<{ product: Product; category: Category | null; whatsappPhone: string } | null>(null);
+  useEffect(() => {
+    if (!productSlug || cachedProduct) return;
+    // O catálogo local pode ser anterior ao aviso ou conter apenas os 1.000 itens mais recentes.
+    const controller = new AbortController();
+    fetch(`${API_URL}/api/mobile/produtos/${encodeURIComponent(productSlug)}`, {
+      signal: controller.signal, cache: "no-store",
+    }).then(async (response) => {
+      if (!response.ok) throw new Error();
+      const detail = await response.json();
+      if (controller.signal.aborted) return;
+      setArrival(detail);
+      setCatalog((current) => {
+        if (!current || current.products.some((item) => item.id === detail.product.id)) return current;
+        return { ...current, products: [detail.product, ...current.products] };
+      });
+    }).catch(() => {
+      if (controller.signal.aborted) return;
+      setError("Não foi possível abrir esse produto.");
+      goTo("inicio");
+    });
+    return () => controller.abort();
+  }, [productSlug, cachedProduct]);
+  const detail = arrival?.product.slug === productSlug ? arrival : null;
+  const product = cachedProduct ?? detail?.product;
   const tab: Tab = route === "catalogo" || route === "favoritos" || route === "carrinho" || route === "conta" ? route : "inicio";
   const selectCategory = (slug: string) => { setSelectedCategory(slug); goTo("catalogo"); };
   const handleLogin = async (email: string, password: string) => {
@@ -641,13 +668,14 @@ export function App() {
     if (activeSession) await logout(activeSession);
   };
 
+  if (productSlug && !product) return <div className="app-shell"><LoadingCards /></div>;
   if (product) {
-    return <ProductScreen key={product.id} product={product} category={catalog?.categories.find((item) => item.id === product.categoryId) ?? null} whatsappPhone={catalog?.whatsappPhone ?? ""} favorite={favorites.includes(product.id)} cartQuantity={cart[product.id] ?? 0} toggleFavorite={() => toggle(product.id)} addToCart={() => add(product.id)}/>;
+    return <ProductScreen key={product.id} product={product} category={catalog?.categories.find((item) => item.id === product.categoryId) ?? detail?.category ?? null} whatsappPhone={catalog?.whatsappPhone ?? detail?.whatsappPhone ?? ""} favorite={favorites.includes(product.id)} cartQuantity={cart[product.id] ?? 0} toggleFavorite={() => toggle(product.id)} addToCart={() => add(product.id)}/>;
   }
 
   return (
     <div className="app-shell">
-      {error && <div className="offline-banner"><span>{catalog ? "Mostrando o último catálogo salvo." : error}</span><button type="button" onClick={() => void load()}><RefreshIcon/> Tentar novamente</button></div>}
+      {error && <div className="offline-banner"><span>{catalog && error !== "Não foi possível abrir esse produto." ? "Mostrando o último catálogo salvo." : error}</span><button type="button" onClick={() => void load()}><RefreshIcon/> Tentar novamente</button></div>}
       {tab === "inicio" && <HomeScreen catalog={catalog} loading={loading} favorites={favorites} cart={cart} toggleFavorite={toggle} addToCart={add} selectCategory={selectCategory} session={session}/>}
       {tab === "catalogo" && <CatalogScreen catalog={catalog} loading={loading} favorites={favorites} cart={cart} toggleFavorite={toggle} addToCart={add} selectedCategory={selectedCategory} setSelectedCategory={setSelectedCategory}/>}
       {tab === "favoritos" && <FavoritesScreen catalog={catalog} favorites={favorites} cart={cart} toggleFavorite={toggle} addToCart={add}/>}

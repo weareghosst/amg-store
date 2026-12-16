@@ -8,6 +8,7 @@ const config: CapacitorConfig = {
     androidScheme: "https",
   },
   plugins: {
+    PushNotifications: { presentationOptions: ["alert", "sound"] },
     SplashScreen: {
       launchShowDuration: 1800,
       backgroundColor: "#0a1f66",

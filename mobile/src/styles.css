@@ -193,3 +193,9 @@ button { -webkit-tap-highlight-color: transparent; }
 @keyframes spin { to { transform:rotate(360deg); } }
 @media (min-width:700px) { .app-shell, .product-screen { max-width:720px; margin:0 auto; box-shadow:0 0 60px rgba(15,23,42,.09); } .topbar, .bottom-nav, .detail-actions { left:50%; width:720px; transform:translateX(-50%); } .product-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
 @media (prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto!important; animation-duration:.01ms!important; animation-iteration-count:1!important; } }
+
+.product-alerts { display:flex; align-items:center; flex-wrap:wrap; gap:12px; padding:15px; margin:0 0 16px; border:1px solid #dbeafe; border-radius:16px; background:#eff6ff; color:var(--navy); font-size:14px; }
+.product-alerts div { flex:1; min-width:145px; }
+.product-alerts p { color:#334155; margin:4px 0 0; font-size:13px; line-height:1.45; }
+.product-alerts button { min-height:44px; }
+.product-alerts button:disabled { opacity:.6; }

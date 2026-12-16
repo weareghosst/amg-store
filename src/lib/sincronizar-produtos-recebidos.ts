@@ -1,6 +1,7 @@
 import "server-only";
 
 import { eq, inArray } from "drizzle-orm";
+import { scheduleArrivals } from "@/lib/push/queue";
 import { getDb } from "@/db";
 import { categories, products, settings } from "@/db/schema";
 import {
@@ -119,6 +120,7 @@ export async function sincronizarProdutosRecebidos(): Promise<ResultadoSincroniz
       set: { value: VERSAO_ATUAL, updatedAt: new Date() },
     });
 
+  scheduleArrivals();
   return {
     adicionados: inserted.length,
     atualizados: updated,

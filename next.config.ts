@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 // CSP: scripts só do próprio site; imagens https (produtos podem vir de CDN);
-// conexões só ao próprio site. 'unsafe-inline' em style é exigência do Next/Tailwind.
+// conexões ao site e ao registro de dispositivos no Firebase. 'unsafe-inline' em style é exigência do Next/Tailwind.
 // 'unsafe-eval' só em dev: o React usa eval() para debugging em desenvolvimento.
 const isDev = process.env.NODE_ENV === "development";
 const csp = [
@@ -10,7 +10,7 @@ const csp = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' https: data:",
   "font-src 'self' data:",
-  "connect-src 'self'",
+  "connect-src 'self' https://firebaseinstallations.googleapis.com https://fcmregistrations.googleapis.com",
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",
