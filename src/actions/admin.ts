@@ -3,6 +3,7 @@
 import { and, eq, ne } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { scheduleArrivals } from "@/lib/push/queue";
 import { getDb } from "@/db";
 import { categories, products, users } from "@/db/schema";
 import { assertAdmin } from "@/lib/auth/guards";
@@ -109,6 +110,7 @@ export async function createProductAction(
     return created;
   });
 
+  scheduleArrivals();
   await audit({
     userId: admin.id,
     action: "product.create",
@@ -158,6 +160,7 @@ export async function updateProductAction(
     await saveProductGallery(idParsed.data, gallery.data, tx);
   });
 
+  scheduleArrivals();
   await audit({
     userId: admin.id,
     action: "product.update",

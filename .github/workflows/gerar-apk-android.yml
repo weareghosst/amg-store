@@ -8,12 +8,14 @@ on:
       - codex/android-app-v1
     paths:
       - "mobile/**"
+      - "shared/**"
       - ".github/workflows/gerar-apk-android.yml"
   pull_request:
     branches:
       - main
     paths:
       - "mobile/**"
+      - "shared/**"
       - ".github/workflows/gerar-apk-android.yml"
 
 jobs:
@@ -42,6 +44,17 @@ jobs:
       - name: Instalar dependências
         working-directory: mobile
         run: npm ci
+
+      - name: Configurar Firebase Android
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        if: github.event_name != 'pull_request'
+        run: |
+          if [ -n "$GOOGLE_SERVICES_JSON" ]; then
+            printf '%s' "$GOOGLE_SERVICES_JSON" > mobile/android/app/google-services.json
+          else
+            echo "::warning::Sem GOOGLE_SERVICES_JSON, APK sem avisos."
+          fi
 
       - name: Preparar projeto Android
         working-directory: mobile

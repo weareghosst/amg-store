@@ -78,6 +78,13 @@ export default async function PrivacidadePage() {
               técnicas (como páginas visitadas), coletados apenas mediante o seu
               consentimento.
             </li>
+            <li>
+              Ao ativar os avisos de produtos, seu navegador ou aplicativo
+              recebe um identificador do Google Firebase Cloud Messaging.
+              Usamos esse identificador para inscrever o dispositivo nos avisos,
+              sem vinculá-lo ao seu cadastro. Para cancelar, selecione “Desativar
+              avisos” em Novidades na página inicial de cada dispositivo.
+            </li>
           </ul>
         </section>
 
@@ -124,6 +131,9 @@ export default async function PrivacidadePage() {
           <ul className="mt-3 list-disc space-y-1 pl-6">
             <li>
               Prestadores de serviço de hospedagem e infraestrutura do site;
+            </li>
+            <li>
+              Google Firebase, para entregar os avisos que você ativar;
             </li>
             <li>
               Autoridades públicas, quando exigido por lei ou ordem judicial.

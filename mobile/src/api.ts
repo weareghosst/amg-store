@@ -1,7 +1,7 @@
 import type { AppUser, AuthSession, CatalogResponse } from "./types";
 
 export const API_URL = (
-  import.meta.env.VITE_API_URL || "https://amg-store-ruby.vercel.app"
+  import.meta.env.VITE_API_URL || "https://www.amgcentrodedistribuicao.com.br"
 ).replace(/\/$/, "");
 
 const CATALOG_CACHE_KEY = "amg:catalog:v1";

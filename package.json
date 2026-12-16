@@ -15,11 +15,15 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:studio": "drizzle-kit studio",
-    "db:seed": "tsx src/db/seed.ts"
+    "db:seed": "tsx src/db/seed.ts",
+    "test:push": "node --import tsx --test tests/notifications.test.ts"
   },
   "dependencies": {
+    "@firebase/app": "^0.16.8",
+    "@firebase/messaging": "^0.13.4",
     "bcryptjs": "^3.0.3",
     "drizzle-orm": "^0.45.2",
+    "google-auth-library": "^11.4.1",
     "next": "^16.3.5",
     "postgres": "^3.4.7",
     "react": "19.2.4",
@@ -27,6 +31,7 @@
     "zod": "^4.4.3"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3",
     "@tailwindcss/postcss": "^4",
     "@types/bcryptjs": "^2.4.6",
     "@types/node": "^20",

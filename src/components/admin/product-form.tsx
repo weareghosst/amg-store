@@ -160,6 +160,7 @@ export function ProductForm({
         <div>
           <label htmlFor="p-stock" className={labelClass}>Estoque</label>
           <input id="p-stock" name="stock" type="number" required min={0} defaultValue={defaults.stock} className={inputClass} />
+          <p className="mt-1 text-xs text-slate-500">Com os avisos configurados, os clientes inscritos são avisados na primeira vez que o produto estiver ativo e com estoque.</p>
         </div>
         <div>
           <label htmlFor="p-sku" className={labelClass}>SKU</label>
