@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Capacitor, type PluginListenerHandle } from "@capacitor/core";
+import { Capacitor, ExceptionCode, type PluginListenerHandle } from "@capacitor/core";
 import { PushNotifications as push } from "@capacitor/push-notifications";
 import { savedRegistration, updateRegistration } from "../../shared/notifications";
 import { API_URL } from "./api";
@@ -43,7 +43,12 @@ function syncToken() {
   if (!pending) {
     pending = (async () => {
       if ((await push.checkPermissions()).receive !== "granted") throw new Error(blocked);
-      await push.createChannel({ id: "novidades", name: "Novos produtos", importance: 4 });
+      try {
+        await push.createChannel({ id: "novidades", name: "Novos produtos", importance: 4 });
+      } catch (error) {
+        // No Android 7 (API 24 e 25) os avisos funcionam sem canais.
+        if ((error as { code?: string } | null)?.code !== ExceptionCode.Unavailable) throw error;
+      }
       const token = await getToken();
       if (token !== savedRegistration()) await updateRegistration(API_URL, token, true);
     })().finally(() => { pending = undefined; });
