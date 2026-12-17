@@ -199,3 +199,13 @@ button { -webkit-tap-highlight-color: transparent; }
 .product-alerts p { color:#334155; margin:4px 0 0; font-size:13px; line-height:1.45; }
 .product-alerts button { min-height:44px; }
 .product-alerts button:disabled { opacity:.6; }
+
+.alert-invite { margin:16px 16px 0; padding:16px; display:grid; grid-template-columns:40px 1fr; gap:12px; color:var(--navy); background:#fff; border:1px solid #cfdefa; border-radius:16px; box-shadow:0 4px 16px rgba(8,29,92,.06); }
+.invite-bell { width:40px; height:40px; padding:9px; color:var(--blue); background:#e9f1ff; border-radius:50%; }
+.alert-invite h2 { margin:0; font-size:16px; line-height:1.25; letter-spacing:-.3px; }
+.alert-invite p { margin:5px 0 0; font-size:14px; line-height:1.4; color:#42506a; }
+.invite-actions { grid-column:2; display:flex; flex-wrap:wrap; gap:8px; }
+.invite-actions button { min-height:44px; }
+.invite-later { background:transparent; border:0; color:#42506a; font-size:13px; font-weight:650; padding:8px 12px; }
+.invite-actions button:disabled { opacity:.6; }
+@media (max-width:360px) { .invite-actions { grid-column:1 / -1; } }

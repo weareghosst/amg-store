@@ -32,7 +32,7 @@ import {
 } from "./icons";
 import type { AuthSession, CatalogResponse, Category, Product } from "./types";
 import { useFavorites } from "./use-favorites";
-import { ProductAlerts } from "./product-alerts";
+import { useProductAlerts } from "./product-alerts";
 import { useCart } from "./use-cart";
 import { correspondeBusca } from "./search";
 
@@ -200,6 +200,7 @@ function HomeScreen({
   selectCategory: (slug: string) => void;
   session: AuthSession | null;
 }) {
+  const alerts = useProductAlerts();
   return (
     <>
       <header className="topbar">
@@ -235,6 +236,8 @@ function HomeScreen({
           </button>
         </section>
 
+        {alerts.invitation}
+
         <section className="section-block">
           <div className="section-title"><div><span className="eyebrow dark">Explore</span><h2>Categorias</h2></div><button type="button" onClick={() => goTo("catalogo")}>Ver todas</button></div>
           <div className="category-scroll">
@@ -249,7 +252,7 @@ function HomeScreen({
 
         <section className="section-block">
           <div className="section-title"><div><span className="eyebrow dark">Recém-chegados</span><h2>Novidades</h2></div><button type="button" onClick={() => goTo("catalogo")}>Ver todos</button></div>
-          <ProductAlerts />
+          {alerts.settings}
           {loading && !catalog ? <LoadingCards /> : <ProductGrid products={(catalog?.products ?? []).slice(0, 8)} favorites={favorites} cart={cart} toggleFavorite={toggleFavorite} addToCart={addToCart} emptyMessage="Nenhum produto cadastrado ainda." />}
         </section>
       </main>

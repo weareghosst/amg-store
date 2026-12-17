@@ -6,6 +6,7 @@ on:
     branches:
       - main
       - codex/android-app-v1
+      - codex/android-notificacoes
     paths:
       - "mobile/**"
       - "shared/**"
@@ -46,15 +47,17 @@ jobs:
         run: npm ci
 
       - name: Configurar Firebase Android
+        id: firebase
         env:
           GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
         if: github.event_name != 'pull_request'
         run: |
-          if [ -n "$GOOGLE_SERVICES_JSON" ]; then
-            printf '%s' "$GOOGLE_SERVICES_JSON" > mobile/android/app/google-services.json
-          else
+          if [ -z "$GOOGLE_SERVICES_JSON" ]; then
             echo "::warning::Sem GOOGLE_SERVICES_JSON, APK sem avisos."
+            exit 0
           fi
+          node mobile/scripts/configure-firebase.mjs
+          echo "configured=true" >> "$GITHUB_OUTPUT"
 
       - name: Preparar projeto Android
         working-directory: mobile
@@ -62,12 +65,33 @@ jobs:
 
       - name: Gerar APK de teste
         working-directory: mobile/android
-        run: ./gradlew assembleDebug
+        shell: bash
+        run: |
+          log="$RUNNER_TEMP/gradle.log"
+          for delay in 0 30 90; do
+            sleep "$delay"
+            if ./gradlew assembleDebug --max-workers=2 2>&1 | tee "$log"; then
+              exit 0
+            fi
+            grep -Eq '429 Too Many Requests|Received status code 429' "$log" || exit 1
+          done
+          exit 1
+
+      - name: Verificar avisos no APK
+        if: steps.firebase.outputs.configured == 'true'
+        working-directory: mobile/android
+        run: |
+          apk=app/build/outputs/apk/debug/app-debug.apk
+          aapt2=$(find "$ANDROID_HOME/build-tools" -name aapt2 | sort -V | tail -1)
+          "$aapt2" dump resources "$apk" > "$RUNNER_TEMP/resources.txt"
+          grep -Fq '1:225762429164:android:8221d41490d1b7353bfdc9' "$RUNNER_TEMP/resources.txt"
+          unzip -p "$apk" assets/capacitor.plugins.json | grep -F 'PushNotificationsPlugin'
+          unzip -p "$apk" 'assets/public/assets/*.js' | grep -F 'Ativar avisos' > /dev/null
 
       - name: Disponibilizar APK
         uses: actions/upload-artifact@v4
         with:
-          name: AMG-Android-APK
+          name: ${{ steps.firebase.outputs.configured == 'true' && 'AMG-Android-APK' || 'AMG-Android-sem-avisos' }}
           path: mobile/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
