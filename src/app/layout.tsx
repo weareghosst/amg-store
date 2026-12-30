@@ -9,6 +9,9 @@ import { WhatsAppButton } from "@/components/whatsapp-button";
 import { CookieConsent } from "@/components/cookie-consent";
 import { getPublicSiteUrl } from "@/lib/site-url";
 
+// O cabeçalho, o atendimento e a sessão usam dados atuais da loja.
+export const dynamic = "force-dynamic";
+
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],

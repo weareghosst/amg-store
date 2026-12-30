@@ -1,7 +1,7 @@
 import Link from "next/link";
 import QRCode from "qrcode";
 import { fields, playUrl, type Shop } from "../../shared/store";
-import { storefront } from "@/lib/shop";
+import { commercialInfo, storefront } from "@/lib/shop";
 import { ProductCard } from "./product-card";
 import type { Product } from "@/db/schema";
 export async function Merchandising({ products }: { products: Product[] }) {
@@ -96,7 +96,7 @@ export async function Merchandising({ products }: { products: Product[] }) {
   );
 }
 export async function Help() {
-  const shop: Shop | null = await storefront().catch(() => null);
+  const info: Shop["info"] | null = await commercialInfo().catch(() => null);
   return (
     <section className="amg-form amg-panel">
       <h2>Perguntas frequentes</h2>
@@ -111,7 +111,7 @@ export async function Help() {
         <details key={k}>
           <summary>{label}</summary>
           <p>
-            {shop?.info[k as keyof typeof fields] ||
+            {info?.[k as keyof typeof fields] ||
               "Consulte a equipe da AMG pelo WhatsApp antes de confirmar o pedido."}
           </p>
         </details>
