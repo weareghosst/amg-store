@@ -2,10 +2,6 @@ import type { MetadataRoute } from "next";
 import { desc, eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import { categories, products } from "@/db/schema";
-import {
-  combinarCategorias,
-  combinarProdutos,
-} from "@/data/produtos-recebidos";
 import { categoryHref } from "@/lib/category-pages";
 import { absoluteSiteUrl } from "@/lib/site-url";
 
@@ -29,8 +25,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     console.error("[sitemap] banco indisponível:", error);
   }
 
-  categoryList = combinarCategorias(categoryList);
-  productList = combinarProdutos(productList, categoryList);
 
   const now = new Date();
   const staticPages: MetadataRoute.Sitemap = [

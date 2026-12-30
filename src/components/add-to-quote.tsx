@@ -1,5 +1,6 @@
 "use client";
 
+import {metric} from "../../shared/customer";
 import { useQuoteCart, type QuoteProduct } from "@/components/quote-cart-store";
 
 export function AddToQuote({
@@ -17,7 +18,7 @@ export function AddToQuote({
     <button
       type="button"
       disabled={unavailable}
-      onClick={() => add(product)}
+      onClick={() => {add(product);metric("","carrinho",product.id)}}
       className={full
         ? "flex w-full items-center justify-center gap-2 rounded-xl bg-brand-blue px-4 py-3.5 font-bold text-white shadow-lg shadow-brand-blue/15 transition hover:bg-brand-blue-dark disabled:bg-slate-400"
         : `mt-3 flex w-full items-center justify-center gap-2 rounded-lg border px-3 py-2 text-xs font-bold transition ${quantity ? "border-brand-green/30 bg-brand-green/10 text-brand-green-dark" : "border-brand-blue/20 bg-brand-blue/5 text-brand-blue hover:bg-brand-blue/10"} disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-400`}

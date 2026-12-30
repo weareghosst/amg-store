@@ -1,0 +1,81 @@
+.amg-panel,
+.amg-form details {
+  background: var(--amg-bg, #fff);
+  color: var(--amg-text, #122657);
+  padding: 16px;
+  border: 1px solid #9ab0d555;
+  border-radius: 16px;
+  margin: 14px 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.amg-form {
+  font-size: 14px;
+  line-height: 1.5;
+  text-align: left;
+}
+.amg-form h2 {
+  margin: 0 0 8px;
+  font-size: 18px;
+  font-weight: 800;
+}
+.amg-form summary {
+  cursor: pointer;
+  font-weight: 750;
+  padding-block: 3px;
+}
+.amg-form label,
+.amg-form small,
+.amg-form article,
+.amg-form [role="status"]:not(:empty) {
+  display: block;
+  margin-block: 10px;
+}
+.amg-form article {
+  border-top: 1px solid #91a0bb55;
+  padding-top: 10px;
+}
+.amg-form input,
+.amg-form select,
+.amg-form textarea {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  margin: 5px 0;
+  border-radius: 9px;
+  color: var(--amg-text, #142d53);
+  background: var(--amg-bg, #fff);
+  border: 1px solid #a0acc0;
+  padding: 9px;
+  font-size: 16px;
+}
+.amg-form button,
+.amg-form .amg-link {
+  display: inline-block;
+  background: #1648bd;
+  color: white;
+  padding: 11px 15px;
+  font-weight: 700;
+  line-height: 1.35;
+  border: 0;
+  border-radius: 10px;
+  cursor: pointer;
+  min-height: 44px;
+  font-size: 14px;
+  margin: 5px 6px 5px 0;
+}
+.amg-form button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+.amg-form button.amg-send {
+  width: 100%;
+  background: #08794a;
+}
+.amg-form p {
+  margin: 6px 0;
+}
+.amg-form [role="status"] {
+  font-weight: 600;
+}

@@ -1,5 +1,7 @@
 # Avisos de novos produtos da AMG
 
+No Android, o convite para ativar as notificações aparece abaixo da busca. Quem escolher **Agora não** pode ativar os avisos depois em **Novidades**.
+
 Na página inicial do site ou do app Android, entre em **Novidades** e escolha **Ativar avisos**. Confirme a permissão no dispositivo. Para cancelar, use **Desativar avisos** no mesmo lugar. Cada navegador e cada instalação do app têm sua própria inscrição. Não é preciso criar conta.
 
 Quando o produto estiver ativo e com estoque acima de zero pela primeira vez, o servidor enviará um aviso com o nome do produto. O toque abre a página dele. Cada item de uma importação gera um aviso individual. Um lote de 30 novos produtos pode gerar 30 avisos por dispositivo. Revisões de preço ou imagem, reativação e reposição de um item já anunciado não geram outro aviso. Excluir e recriar gera um novo ID.
@@ -52,13 +54,14 @@ npm --prefix mobile run sync
 npm --prefix mobile run android
 ```
 
-No Android Studio, use JDK 21 e SDK 36. Gere uma versão de distribuição assinada com a mesma chave usada na versão publicada. Confira se versionCode 2 é maior que o último número distribuído e ajuste se necessário. O APK de debug do fluxo atual é apenas para teste. Os clientes precisam atualizar o aplicativo para receber este recurso.
+No Android Studio, use JDK 21 e SDK 36. Gere uma versão de distribuição assinada com a mesma chave usada na versão publicada. Confira se o versionCode do APK é maior que o último número distribuído e ajuste se necessário. O APK de debug do fluxo atual é apenas para teste. Os clientes precisam atualizar o aplicativo para receber este recurso.
 
 ## 4. Novas tentativas e operação
 
 O envio normal começa depois da resposta do painel ou da sincronização. Se houver interrupção, o pedido fica na fila. Para repetir envios pendentes e cobrir alterações feitas diretamente no banco, configure uma das opções abaixo.
 
-- Na branch padrão do repositório weareghosst/amg-store, adicione o segredo de Actions **CRON_SECRET** com o mesmo valor do servidor e a variável de Actions **AMG_PUSH_CRON** com o valor **true**. O fluxo incluído solicita o processamento a cada 15 minutos no domínio oficial.
+- O fluxo na branch main apresenta uma identidade temporária do GitHub Actions. O servidor confere emissor, destinatário, repositório, arquivo, evento e branch antes de processar a fila. A agenda pede execução a cada 15 minutos, sujeita a atrasos do GitHub. Configure AMG_PUSH_CRON como false para pausar.
+- Aplique sql/loja.sql no banco uma única vez antes de publicar esta versão. Em Administração → Central da loja, confira os avisos aceitos pelo Firebase e as pendências. Use o teste individual após habilitar avisos no próprio navegador. Campanhas coletivas exigem confirmação.
 - Ou use seu agendador para fazer GET em **/api/cron/notifications** com o cabeçalho Authorization no formato Bearer seguido de um espaço e do valor de CRON_SECRET.
 
 Cada evento tem até seis tentativas em 24 horas. Antes do envio, o servidor confere se o item continua ativo e com estoque. Um envio aceito pelo Firebase não garante que todos os aparelhos o exibam. Em caso de interrupção após o aceite e antes da gravação no banco, o envio pode se repetir. O identificador do produto agrupa o aviso na bandeja. Acompanhe os registros com a consulta abaixo.

@@ -3,19 +3,19 @@ on:
   workflow_dispatch:
   schedule:
     - cron: "7,22,37,52 * * * *"
-
-permissions: {}
+permissions:
+  id-token: write
+concurrency: amg-avisos
 jobs:
   reprocessar:
-    if: github.repository == 'weareghosst/amg-store' && vars.AMG_PUSH_CRON == 'true'
+    if: github.repository == 'weareghosst/amg-store' && github.ref == 'refs/heads/main' && vars.AMG_PUSH_CRON != 'false'
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
-      - name: Processar avisos pendentes
-        env:
-          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+      - name: Processar fila da AMG com identidade temporária
+        shell: bash
         run: |
-          test -n "$CRON_SECRET"
-          curl --fail --silent --show-error --max-time 65 \
-            --header "Authorization: Bearer $CRON_SECRET" \
-            https://www.amgcentrodedistribuicao.com.br/api/cron/notifications
+          endpoint=https://www.amgcentrodedistribuicao.com.br/api/cron/notifications
+          token=$(curl -fsS -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" --get --data-urlencode "audience=$endpoint" "$ACTIONS_ID_TOKEN_REQUEST_URL" | jq -er '.value')
+          echo "::add-mask::$token"
+          curl -fsS --max-time 65 -H "Authorization: Bearer $token" "$endpoint"

@@ -21,7 +21,7 @@ export async function WhatsAppBuy({ product }: { product: BuyProduct }) {
   if (!phone) return null;
 
   const priceOnRequest = product.priceCents <= 0;
-  const outOfStock = !priceOnRequest && product.stock <= 0;
+  const outOfStock = product.stock <= 0;
   const appUrl = process.env.APP_URL?.replace(/\/+$/, "");
 
   const lines = [

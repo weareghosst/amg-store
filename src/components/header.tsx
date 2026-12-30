@@ -4,7 +4,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { getCurrentUser } from "@/lib/auth/session";
 import { logoutAction } from "@/actions/auth";
-import { categoryHref } from "@/lib/category-pages";
+import {getDb} from "@/db";
+import {categories,products} from "@/db/schema";
+import {eq} from "drizzle-orm";
+import { CATEGORY_PAGES, categoryHref } from "@/lib/category-pages";
 import { QuoteCartLink } from "@/components/quote-cart-link";
 import { FavoritesLink } from "@/components/favorites-link";
 
@@ -27,6 +30,11 @@ export async function Header() {
     // banco indisponível não deve derrubar o site inteiro
   }
 
+  const slugs = new Set<string>();
+  try {
+    const rows=await getDb().selectDistinct({slug:categories.slug}).from(categories).innerJoin(products,eq(categories.id,products.categoryId)).where(eq(products.active,true));
+    rows.forEach(c=>slugs.add(c.slug));
+  } catch { /* Mantém o link para o catálogo. */ }
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 shadow-[0_8px_30px_rgba(15,23,42,0.06)] backdrop-blur-xl">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-2.5 sm:gap-4">
@@ -103,7 +111,7 @@ export async function Header() {
           >
             Todos os produtos
           </Link>
-          {CATEGORY_LINKS.map((c) => (
+          {CATEGORY_LINKS.filter(c=>[c.slug,...(CATEGORY_PAGES[c.slug]?.includedCategorySlugs??[])].some(slug=>slugs.has(slug))).map((c) => (
             <Link
               key={c.slug}
               href={categoryHref(c.slug)}

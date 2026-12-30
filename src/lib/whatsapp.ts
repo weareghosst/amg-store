@@ -1,3 +1,4 @@
+import {brazilPhone} from "../../shared/store";
 import "server-only";
 import { getStoreSettings } from "./settings";
 
@@ -15,11 +16,7 @@ export async function getWhatsAppPhone(): Promise<string> {
   }
   phone = phone || process.env.WHATSAPP_PHONE || "";
 
-  const digits = phone.replace(/\D/g, "");
-  if (!digits) return "";
-  return digits.startsWith("55") && digits.length >= 12
-    ? digits
-    : `55${digits}`;
+  return brazilPhone(phone);
 }
 
 /** Monta o link wa.me com mensagem pré-preenchida. */

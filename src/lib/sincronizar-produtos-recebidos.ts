@@ -1,7 +1,7 @@
 import "server-only";
 
 import { eq, inArray } from "drizzle-orm";
-import { scheduleArrivals } from "@/lib/push/queue";
+
 import { getDb } from "@/db";
 import { categories, products, settings } from "@/db/schema";
 import {
@@ -57,60 +57,14 @@ export async function sincronizarProdutosRecebidos(): Promise<ResultadoSincroniz
         slug: product.slug,
         description: product.description,
         priceCents: 0,
-        stock: 10,
+        stock: 0,
         categoryId: categoryIdBySlug.get(product.categoriaSlug) ?? null,
         imageUrl: product.imageUrl,
-        active: true,
+        active: false,
       })),
     )
     .onConflictDoNothing({ target: products.slug })
     .returning({ slug: products.slug });
-
-  const insertedSlugs = new Set(inserted.map((product) => product.slug));
-  const existingRows = await db
-    .select({
-      id: products.id,
-      slug: products.slug,
-      name: products.name,
-      description: products.description,
-      stock: products.stock,
-      categoryId: products.categoryId,
-      imageUrl: products.imageUrl,
-      active: products.active,
-    })
-    .from(products)
-    .where(inArray(products.slug, produtosRecebidos.map((item) => item.slug)));
-  const existingBySlug = new Map(existingRows.map((product) => [product.slug, product]));
-
-  let updated = 0;
-  for (const product of produtosRecebidos) {
-    if (insertedSlugs.has(product.slug)) continue;
-    const existing = existingBySlug.get(product.slug);
-    if (!existing) continue;
-    const categoryId = categoryIdBySlug.get(product.categoriaSlug) ?? null;
-    const needsUpdate =
-      existing.name !== product.name ||
-      existing.description !== product.description ||
-      existing.stock !== 10 ||
-      existing.categoryId !== categoryId ||
-      existing.imageUrl !== product.imageUrl ||
-      existing.active !== true;
-    if (!needsUpdate) continue;
-
-    await db
-      .update(products)
-      .set({
-        name: product.name,
-        description: product.description,
-        stock: 10,
-        categoryId,
-        imageUrl: product.imageUrl,
-        active: true,
-        updatedAt: new Date(),
-      })
-      .where(eq(products.id, existing.id));
-    updated += 1;
-  }
 
   await db
     .insert(settings)
@@ -120,10 +74,10 @@ export async function sincronizarProdutosRecebidos(): Promise<ResultadoSincroniz
       set: { value: VERSAO_ATUAL, updatedAt: new Date() },
     });
 
-  scheduleArrivals();
+
   return {
     adicionados: inserted.length,
-    atualizados: updated,
+    atualizados: 0,
     jaEstavaAtualizado: false,
   };
 }

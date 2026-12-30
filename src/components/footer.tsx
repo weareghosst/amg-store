@@ -1,3 +1,4 @@
+import { brazilPhone, displayPhone } from "../../shared/store";
 import { existsSync } from "fs";
 import path from "path";
 import Image from "next/image";
@@ -8,12 +9,6 @@ import { NewsletterForm } from "@/components/newsletter-form";
 const hasFadeImage = existsSync(path.join(process.cwd(), "public", "fade.jpg"));
 const hasOldLogo = existsSync(path.join(process.cwd(), "public", "logo-old.png"));
 
-function formatPhoneDisplay(digits: string): string {
-  const d = digits.replace(/\D/g, "");
-  if (d.length === 11) return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
-  if (d.length === 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`;
-  return digits;
-}
 
 export async function Footer() {
   let settings = DEFAULT_SETTINGS;
@@ -167,14 +162,14 @@ export async function Footer() {
                 {settings.storeEmail}
               </a>
             )}
-            {settings.storePhone && (
+            {brazilPhone(settings.storePhone) && (
               <a
-                href={`https://wa.me/55${settings.storePhone.replace(/\D/g, "")}`}
+                href={`https://wa.me/${brazilPhone(settings.storePhone)}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="transition hover:text-brand-green"
               >
-                WhatsApp: {formatPhoneDisplay(settings.storePhone)}
+                WhatsApp: {displayPhone(settings.storePhone)}
               </a>
             )}
             {!settings.storeEmail && !settings.storePhone && (

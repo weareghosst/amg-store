@@ -5,10 +5,6 @@ import { categories, products } from "@/db/schema";
 import { ProductCard } from "@/components/product-card";
 import { CategoryHero } from "@/components/category-hero";
 import { CATEGORY_PAGES } from "@/lib/category-pages";
-import {
-  combinarCategorias,
-  combinarProdutos,
-} from "@/data/produtos-recebidos";
 
 export const dynamic = "force-dynamic";
 
@@ -39,15 +35,13 @@ export default async function CategoryPage({
         .select()
         .from(products)
         .where(eq(products.active, true))
-        .orderBy(desc(products.createdAt)),
+        .orderBy(desc(products.createdAt), products.slug),
       db.select().from(categories).orderBy(categories.position),
     ]);
   } catch (err) {
     console.error(`[categorias/${slug}] banco indisponível:`, err);
   }
 
-  categoryList = combinarCategorias(categoryList);
-  productList = combinarProdutos(productList, categoryList);
 
   const includedSlugs = new Set([slug, ...(page.includedCategorySlugs ?? [])]);
   const includedCategoryIds = new Set(

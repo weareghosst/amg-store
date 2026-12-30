@@ -1,5 +1,6 @@
 "use client";
 
+import {QuoteFields} from "../../shared/customer";
 import Image from "next/image";
 import Link from "next/link";
 import { formatBRL } from "@/lib/money";
@@ -14,8 +15,7 @@ export function QuoteCartPage({ phone }: { phone: string }) {
   );
   const hasPriceOnRequest = items.some((item) => item.product.priceCents <= 0);
 
-  const sendQuote = () => {
-    if (!phone || !items.length) return;
+  const quoteText = () => {
     const productLines = items.map(({ product, quantity }) =>
       `• ${quantity}x ${product.name}${product.sku ? ` (cód. ${product.sku})` : ""}`,
     );
@@ -24,7 +24,7 @@ export function QuoteCartPage({ phone }: { phone: string }) {
       : "";
     const note = hasPriceOnRequest ? "\nAlguns valores precisam ser confirmados." : "";
     const message = `Olá! Vim pelo site da AMG e gostaria de solicitar um orçamento:\n\n${productLines.join("\n")}${totalLine}${note}\n\nPode confirmar os valores, a disponibilidade e a entrega?`;
-    window.open(`https://wa.me/${phone.replace(/\D/g, "")}?text=${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer");
+    return message;
   };
 
   if (!items.length) {
@@ -74,7 +74,7 @@ export function QuoteCartPage({ phone }: { phone: string }) {
           <h2 className="text-lg font-black text-brand-navy">Resumo do orçamento</h2>
           <div className="mt-4 flex items-baseline justify-between border-t border-slate-100 pt-4"><span className="text-sm text-slate-500">{hasPriceOnRequest ? "Total parcial" : "Total estimado"}</span><strong className="text-xl text-brand-blue">{total > 0 ? formatBRL(total) : "Sob consulta"}</strong></div>
           {hasPriceOnRequest && <p className="mt-2 text-xs leading-relaxed text-slate-500">Os itens sem preço serão confirmados durante o atendimento.</p>}
-          <button type="button" disabled={!phone} onClick={sendQuote} className="mt-5 w-full rounded-xl bg-whatsapp px-4 py-3.5 text-sm font-black text-white shadow-lg shadow-green-500/15 transition hover:bg-whatsapp-dark disabled:bg-slate-400">Solicitar pelo WhatsApp</button>
+          <QuoteFields connection={{}} phone={phone} cart={Object.fromEntries(items.map(i=>[i.product.id,i.quantity]))} message={quoteText()} open={url=>window.location.assign(url)}/>
           <p className="mt-3 text-center text-[11px] leading-relaxed text-slate-400">A solicitação não confirma o pedido. A AMG verificará os valores, o estoque e a entrega.</p>
         </aside>
       </div>

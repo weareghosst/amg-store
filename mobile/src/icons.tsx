@@ -22,3 +22,10 @@ export const UserIcon = (props: IconProps) => <IconBase {...props}><circle cx="1
 export const LogOutIcon = (props: IconProps) => <IconBase {...props}><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/></IconBase>;
 export const CartIcon = (props: IconProps) => <IconBase {...props}><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/><path d="M3 4h2l2.4 10.2a2 2 0 0 0 2 1.5h7.7a2 2 0 0 0 2-1.6L21 7H6"/></IconBase>;
 export const TrashIcon = (props: IconProps) => <IconBase {...props}><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="m19 6-1 15H6L5 6"/><path d="M10 11v5M14 11v5"/></IconBase>;
+
+export const BellIcon = (props: IconProps) => (
+  <IconBase {...props}>
+    <path d="M18 9a6 6 0 0 0-12 0c0 4-1 6-2 7a1 1 0 0 0 1 1.6h14a1 1 0 0 0 1-1.6c-1-1-2-3-2-7Z"/>
+    <path d="M10 21a3 3 0 0 0 4 0M2 8a10 10 0 0 1 2.6-5M22 8a10 10 0 0 0-2.6-5"/>
+  </IconBase>
+);

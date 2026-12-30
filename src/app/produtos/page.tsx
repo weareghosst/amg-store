@@ -1,12 +1,9 @@
+import {brand} from "../../../shared/store";
 import { desc, eq } from "drizzle-orm";
 import Link from "next/link";
 import { getDb } from "@/db";
 import { categories, products } from "@/db/schema";
 import { ProductCard } from "@/components/product-card";
-import {
-  combinarCategorias,
-  combinarProdutos,
-} from "@/data/produtos-recebidos";
 import { correspondeBusca } from "@/lib/search";
 
 export const dynamic = "force-dynamic";
@@ -16,7 +13,7 @@ export const metadata = { title: "Produtos" };
 export default async function ProductsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; categoria?: string }>;
+  searchParams: Promise<{ q?: string; categoria?: string; marca?:string }>;
 }) {
   const params = await searchParams;
   const q = (params.q ?? "").slice(0, 80);
@@ -35,16 +32,16 @@ export default async function ProductsPage({
       .select()
       .from(products)
       .where(eq(products.active, true))
-      .orderBy(desc(products.createdAt));
+      .orderBy(desc(products.createdAt), products.slug);
   } catch (err) {
     console.error("[produtos] banco indisponível:", err);
   }
 
-  categoryList = combinarCategorias(categoryList);
-  productList = combinarProdutos(productList, categoryList);
 
+  const brands = Array.from(new Set(productList.map(p=>brand(p.name)))).sort();
+  categoryList=categoryList.filter(c=>productList.some(p=>p.categoryId===c.id));
   const activeCategory = categoryList.find((c) => c.slug === categorySlug);
-  productList = productList
+  productList = productList.filter(p=>!params.marca || brand(p.name)===params.marca)
     .filter((produto) => !activeCategory || produto.categoryId === activeCategory.id)
     .filter((produto) =>
       correspondeBusca(
@@ -59,7 +56,7 @@ export default async function ProductsPage({
         {activeCategory ? activeCategory.name : "Todos os produtos"}
       </h1>
 
-      <form method="GET" action="/produtos" className="mt-4 flex max-w-md gap-2">
+      <form method="GET" action="/produtos" className="mt-4 flex flex-wrap gap-2">
         {activeCategory && (
           <input type="hidden" name="categoria" value={activeCategory.slug} />
         )}
@@ -68,8 +65,9 @@ export default async function ProductsPage({
           name="q"
           defaultValue={q}
           placeholder="Buscar produtos..."
-          className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-brand-blue focus:outline-none"
+          className="min-w-36 flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-brand-blue focus:outline-none"
         />
+        <select className="rounded-lg border border-slate-300 bg-white p-2 text-sm" name="marca" aria-label="Marca" defaultValue={params.marca||""}><option value="">Todas as marcas</option>{brands.map(b=><option key={b}>{b}</option>)}</select>
         <button
           type="submit"
           className="rounded-lg bg-brand-blue px-4 py-2 text-sm font-semibold text-white hover:bg-brand-blue-dark"

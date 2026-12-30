@@ -20,6 +20,7 @@ export type Product = {
 };
 
 export type CatalogResponse = {
+  shop?:import("../../shared/store").Shop|null;
   categories: Category[];
   products: Product[];
   whatsappPhone: string;

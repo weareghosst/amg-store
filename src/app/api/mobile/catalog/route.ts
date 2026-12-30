@@ -1,3 +1,4 @@
+import {storefront} from "@/lib/shop";
 import { desc, eq } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 import { getDb } from "@/db";
@@ -9,11 +10,6 @@ import {
   toMobileCategory,
   toMobileProduct,
 } from "@/lib/mobile-api";
-import {
-  combinarCategorias,
-  combinarProdutos,
-} from "@/data/produtos-recebidos";
-import { sincronizarProdutosRecebidos } from "@/lib/sincronizar-produtos-recebidos";
 import { correspondeBusca } from "@/lib/search";
 import { getProductGalleries } from "@/lib/product-gallery";
 
@@ -35,7 +31,6 @@ export async function GET(request: NextRequest) {
   let categoryList: (typeof categories.$inferSelect)[] = [];
   let databaseProducts: (typeof products.$inferSelect)[] = [];
   try {
-    await sincronizarProdutosRecebidos();
     const db = getDb();
     [categoryList, databaseProducts] = await Promise.all([
       db
@@ -46,18 +41,19 @@ export async function GET(request: NextRequest) {
         .select()
         .from(products)
         .where(eq(products.active, true))
-        .orderBy(desc(products.createdAt))
+        .orderBy(desc(products.createdAt), products.slug)
         .limit(1000),
     ]);
   } catch (error) {
     console.error("[api/mobile/catalog] banco indisponível:", error);
+    return NextResponse.json({error:"Catálogo indisponível."},{status:503,headers:mobilePublicHeaders});
   }
 
-  const allCategories = combinarCategorias(categoryList);
+  const allCategories = categoryList.filter(c=>databaseProducts.some(p=>p.categoryId===c.id));
   const activeCategory = allCategories.find(
     (category) => category.slug === categorySlug,
   );
-  const productList = combinarProdutos(databaseProducts, allCategories)
+  const productList = databaseProducts
     .filter((product) => !activeCategory || product.categoryId === activeCategory.id)
     .filter((product) =>
       correspondeBusca(
@@ -73,6 +69,7 @@ export async function GET(request: NextRequest) {
       categories: allCategories.map(toMobileCategory),
       products: productList.map((product) => toMobileProduct(product, galleries.get(product.id))),
       whatsappPhone: await getWhatsAppPhone(),
+      shop: await storefront().catch(()=>null),
     },
     { headers: mobilePublicHeaders },
   );

@@ -1,3 +1,5 @@
+import {Merchandising} from "@/components/shop-info";
+import {Visit} from "../../shared/customer";
 import { existsSync } from "fs";
 import path from "path";
 import Image from "next/image";
@@ -9,10 +11,6 @@ import { ProductAlerts } from "@/components/product-alerts";
 import { pushConfigured } from "@/lib/push/firebase";
 import { ProductCard } from "@/components/product-card";
 import { categoryHref } from "@/lib/category-pages";
-import {
-  combinarCategorias,
-  combinarProdutos,
-} from "@/data/produtos-recebidos";
 
 export const dynamic = "force-dynamic";
 
@@ -29,19 +27,19 @@ export default async function HomePage() {
         .select()
         .from(products)
         .where(eq(products.active, true))
-        .orderBy(desc(products.createdAt))
-        .limit(100),
+        .orderBy(desc(products.createdAt),products.slug),
       db.select().from(categories).orderBy(categories.position),
     ]);
   } catch (err) {
     console.error("[home] banco indisponível:", err);
   }
 
-  categoryList = combinarCategorias(categoryList).slice(0, 8);
-  const visibleFeatured = combinarProdutos(featured, categoryList).slice(0, 8);
+  categoryList = categoryList.filter(c=>featured.some(p=>p.categoryId===c.id)).slice(0,8);
+  const visibleFeatured = featured.filter(p=>p.stock>0).slice(0,8);
 
   return (
     <div className="overflow-x-hidden">
+      <Visit/>
       <section className="relative overflow-hidden bg-gradient-to-br from-brand-navy via-brand-blue-dark to-brand-blue text-white">
         <div className="pointer-events-none absolute inset-0 overflow-hidden">
           <div className="animate-float absolute -left-8 top-10 h-28 w-28 rounded-full bg-white/10 blur-3xl" />
@@ -144,12 +142,12 @@ export default async function HomePage() {
                   </div>
                   <div className="grid gap-2 sm:grid-cols-2">
                     <div className="rounded-2xl bg-brand-green/20 p-3">
-                      <p className="text-2xl font-black text-white">500+</p>
+                      <p className="text-2xl font-black text-white">{featured.filter(p=>p.stock>0).length}</p>
                       <p className="text-sm text-white/80">itens disponíveis</p>
                     </div>
                     <div className="rounded-2xl bg-white/10 p-3">
-                      <p className="text-2xl font-black text-white">24h</p>
-                      <p className="text-sm text-white/80">para pronta entrega</p>
+                      <p className="text-2xl font-black text-white">WhatsApp</p>
+                      <p className="text-sm text-white/80">para orçamentos</p>
                     </div>
                   </div>
                 </div>
@@ -159,6 +157,7 @@ export default async function HomePage() {
         </div>
       </section>
 
+      <Merchandising products={featured}/>
       {categoryList.length > 0 && (
         <section className="mx-auto max-w-6xl px-4 py-10">
           <div className="glass-card mb-4 rounded-[1.25rem] border border-slate-200/70 p-4 shadow-sm">
@@ -191,7 +190,7 @@ export default async function HomePage() {
         {pushConfigured() && <ProductAlerts />}
         {visibleFeatured.length === 0 ? (
           <p className="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center text-slate-500">
-            Nenhum produto cadastrado ainda. Acesse o painel admin para começar.
+            Em breve teremos mais produtos disponíveis.
           </p>
         ) : (
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">

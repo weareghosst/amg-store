@@ -5,7 +5,6 @@ import { categories, products } from "@/db/schema";
 import { requireAdmin } from "@/lib/auth/guards";
 import { formatBRL } from "@/lib/money";
 import { ImportarProdutosButton } from "./importar-produtos-button";
-import { sincronizarProdutosRecebidos } from "@/lib/sincronizar-produtos-recebidos";
 
 export const metadata = { title: "Produtos — Admin" };
 
@@ -16,13 +15,12 @@ export default async function AdminProductsPage() {
   let usingFallback = false;
 
   try {
-    await sincronizarProdutosRecebidos();
     const db = getDb();
     rows = await db
       .select({ product: products, category: categories })
       .from(products)
       .leftJoin(categories, eq(products.categoryId, categories.id))
-      .orderBy(desc(products.createdAt))
+      .orderBy(desc(products.createdAt), products.slug)
       .limit(200);
   } catch (error) {
     usingFallback = true;
