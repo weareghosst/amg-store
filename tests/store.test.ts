@@ -36,8 +36,8 @@ test("migração preserva os produtos e protege os dados comerciais", async (t) 
     "create table users(id uuid primary key); create table products(id uuid primary key default gen_random_uuid(),stock int); insert into products(stock) values(3)",
   );
   await db.exec(readFileSync("sql/loja.sql", "utf8"));
-  assert.equal((await db.query("select stock from products")).rows[0].stock, 3);
-  const tables = await db.query(
+  assert.equal((await db.query<{stock:number}>("select stock from products")).rows[0].stock, 3);
+  const tables = await db.query<{relrowsecurity:boolean}>(
     "select relrowsecurity from pg_class where relnamespace='amg'::regnamespace and relkind='r'",
   );
   assert.equal(tables.rows.length, 9);
