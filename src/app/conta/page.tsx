@@ -1,3 +1,4 @@
+import {CustomerArea} from "../../../shared/customer";
 import { requireUser } from "@/lib/auth/guards";
 import { ProfileForm, PasswordForm } from "./account-forms";
 
@@ -13,6 +14,7 @@ export default async function AccountPage() {
       <h1 className="text-2xl font-bold text-slate-800">Minha conta</h1>
       <p className="mt-1 text-sm text-slate-500">{user.email}</p>
 
+      <CustomerArea connection={{}} profile={{name:user.name,phone:user.phone}}/>
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
         <section className="rounded-xl border border-slate-200 bg-white p-5">
           <h2 className="font-bold text-slate-800">Meus dados</h2>

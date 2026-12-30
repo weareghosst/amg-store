@@ -1,4 +1,4 @@
-import type { Category, Product } from "@/db/schema";
+import type { Category } from "@/db/schema";
 
 const DATA_RECEBIMENTO = new Date("2026-09-14T12:00:00.000Z");
 
@@ -258,42 +258,3 @@ export const produtosRecebidos: ProdutoRecebido[] = [
     categoriaSlug: "amaciantes",
   },
 ];
-
-export function combinarCategorias(categoriasDoBanco: Category[]): Category[] {
-  const porSlug = new Map(categoriasRecebidas.map((categoria) => [categoria.slug, categoria]));
-  for (const categoria of categoriasDoBanco) porSlug.set(categoria.slug, categoria);
-  return [...porSlug.values()].sort(
-    (a, b) => a.position - b.position || a.name.localeCompare(b.name, "pt-BR"),
-  );
-}
-
-export function montarProdutosRecebidos(categorias: Category[]): Product[] {
-  const categoriaPorSlug = new Map(categorias.map((categoria) => [categoria.slug, categoria]));
-
-  return produtosRecebidos.map((produto) => ({
-    id: produto.id,
-    name: produto.name,
-    slug: produto.slug,
-    description: produto.description,
-    sku: null,
-    priceCents: 0,
-    comparePriceCents: null,
-    stock: 10,
-    categoryId: categoriaPorSlug.get(produto.categoriaSlug)?.id ?? null,
-    imageUrl: produto.imageUrl,
-    active: true,
-    createdAt: DATA_RECEBIMENTO,
-    updatedAt: DATA_RECEBIMENTO,
-  }));
-}
-
-export function combinarProdutos(
-  produtosDoBanco: Product[],
-  categorias: Category[],
-): Product[] {
-  const porSlug = new Map(
-    montarProdutosRecebidos(categorias).map((produto) => [produto.slug, produto]),
-  );
-  for (const produto of produtosDoBanco) porSlug.set(produto.slug, produto);
-  return [...porSlug.values()];
-}

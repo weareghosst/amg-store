@@ -1,3 +1,5 @@
+import {Help} from "@/components/shop-info";
+import { brazilPhone, displayPhone } from "../../../shared/store";
 import type { Metadata } from "next";
 import { getStoreSettings, DEFAULT_SETTINGS } from "@/lib/settings";
 
@@ -7,12 +9,6 @@ export const metadata: Metadata = {
     "Veja como comprar na AMG — Centro de Distribuição: este site é um mostruário dos produtos e a compra é feita diretamente pelo WhatsApp.",
 };
 
-function formatPhoneDisplay(digits: string): string {
-  const d = digits.replace(/\D/g, "");
-  if (d.length === 11) return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
-  if (d.length === 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`;
-  return digits;
-}
 
 export default async function ComoComprarPage() {
   let settings = DEFAULT_SETTINGS;
@@ -66,6 +62,7 @@ export default async function ComoComprarPage() {
           </ol>
         </section>
 
+        <Help/>
         <section>
           <h2 className="text-xl font-bold text-brand-navy">Atendimento</h2>
           <ul className="mt-3 space-y-1">
@@ -80,16 +77,16 @@ export default async function ComoComprarPage() {
                 </a>
               </li>
             )}
-            {settings.storePhone && (
+            {brazilPhone(settings.storePhone) && (
               <li>
                 WhatsApp:{" "}
                 <a
-                  href={`https://wa.me/55${settings.storePhone.replace(/\D/g, "")}`}
+                  href={`https://wa.me/${brazilPhone(settings.storePhone)}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="font-medium text-brand-blue underline"
                 >
-                  {formatPhoneDisplay(settings.storePhone)}
+                  {displayPhone(settings.storePhone)}
                 </a>
               </li>
             )}

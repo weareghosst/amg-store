@@ -1,3 +1,6 @@
+import {CustomerArea,Reviews,QuoteFields,Visit,metric} from "../../shared/customer";
+import {brand} from "../../shared/store";
+import {SignUp,Tools,Updates,saveSession} from "./customer";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { App as CapacitorApp } from "@capacitor/app";
 import { Browser } from "@capacitor/browser";
@@ -237,6 +240,7 @@ function HomeScreen({
         </section>
 
         {alerts.invitation}
+        <Updates shop={catalog?.shop}/>
 
         <section className="section-block">
           <div className="section-title"><div><span className="eyebrow dark">Explore</span><h2>Categorias</h2></div><button type="button" onClick={() => goTo("catalogo")}>Ver todas</button></div>
@@ -253,20 +257,23 @@ function HomeScreen({
         <section className="section-block">
           <div className="section-title"><div><span className="eyebrow dark">Recém-chegados</span><h2>Novidades</h2></div><button type="button" onClick={() => goTo("catalogo")}>Ver todos</button></div>
           {alerts.settings}
-          {loading && !catalog ? <LoadingCards /> : <ProductGrid products={(catalog?.products ?? []).slice(0, 8)} favorites={favorites} cart={cart} toggleFavorite={toggleFavorite} addToCart={addToCart} emptyMessage="Nenhum produto cadastrado ainda." />}
+          {loading && !catalog ? <LoadingCards /> : <ProductGrid products={(catalog?.products ?? []).filter(p=>p.stock>0).slice(0, 8)} favorites={favorites} cart={cart} toggleFavorite={toggleFavorite} addToCart={addToCart} emptyMessage="Nenhum produto cadastrado ainda." />}
         </section>
+        {catalog&&[["Ofertas da semana",catalog.products.filter(p=>p.priceCents>0&&Number(p.comparePriceCents)>p.priceCents&&p.stock>0).slice(0,4)],["Mais vendidos",(catalog.shop?.top||[]).map(id=>catalog.products.find(p=>p.id===id&&p.stock>0)).filter((p):p is Product=>!!p).slice(0,4)]].map(([title,items])=>Array.isArray(items)&&items.length>0&&<section className="section-block" key={String(title)}><h2>{String(title)}</h2><ProductGrid products={items} favorites={favorites} cart={cart} toggleFavorite={toggleFavorite} addToCart={addToCart}/></section>)}
       </main>
     </>
   );
 }
 
 function AccountScreen({
+  shop,
   session,
   checking,
   onLogin,
   onLogout,
 }: {
   session: AuthSession | null;
+  shop: CatalogResponse["shop"];
   checking: boolean;
   onLogin: (email: string, password: string) => Promise<void>;
   onLogout: () => Promise<void>;
@@ -320,6 +327,7 @@ function AccountScreen({
               <div><span>E-mail</span><strong>{session.user.email}</strong></div>
               {session.user.phone ? <div><span>Telefone</span><strong>{session.user.phone}</strong></div> : null}
             </section>
+            <CustomerArea connection={{origin:API_URL,token:session.token}} profile={session.user} onUpdate={user=>saveSession({...session,user:user as AuthSession["user"]})}/>
             <button className="logout-button" type="button" disabled={submitting} onClick={() => void leave()}>
               <LogOutIcon /> {submitting ? "Saindo..." : "Sair da conta"}
             </button>
@@ -364,11 +372,13 @@ function AccountScreen({
                 {submitting ? "Entrando..." : "Entrar"}
               </button>
             </form>
+            <SignUp/>
             <button className="forgot-link" type="button" onClick={() => void Browser.open({ url: `${API_URL}/recuperar-senha` })}>
               Esqueci minha senha
             </button>
           </section>
         )}
+        <Tools shop={shop}/>
       </main>
     </>
   );
@@ -393,16 +403,17 @@ function CatalogScreen({
   selectedCategory: string;
   setSelectedCategory: (slug: string) => void;
 }) {
+  const [selectedBrand,selectBrand]=useState("");
   const [query, setQuery] = useState("");
   const products = useMemo(() => {
     return (catalog?.products ?? []).filter((product) => {
       const inCategory = !selectedCategory || product.categoryId === catalog?.categories.find((category) => category.slug === selectedCategory)?.id;
-      return inCategory && correspondeBusca(
+      return inCategory && (!selectedBrand||brand(product.name)===selectedBrand) && correspondeBusca(
         `${product.name} ${product.description} ${product.sku ?? ""}`,
         query,
       );
     });
-  }, [catalog, query, selectedCategory]);
+  }, [catalog, query, selectedCategory,selectedBrand]);
 
   return (
     <>
@@ -410,6 +421,7 @@ function CatalogScreen({
       <main className="screen catalog-screen">
         <h1>Todos os produtos</h1>
         <label className="search-field"><SearchIcon/><input value={query} onChange={(event) => setQuery(event.target.value)} type="search" placeholder="Buscar por nome ou código..." autoFocus={false}/>{query && <button type="button" onClick={() => setQuery("")} aria-label="Limpar busca">×</button>}</label>
+        <div className="amg-form"><select value={selectedBrand} onChange={e=>selectBrand(e.target.value)} aria-label="Marca"><option value="">Todas as marcas</option>{Array.from(new Set((catalog?.products||[]).map(p=>brand(p.name)))).sort().map(x=><option key={x}>{x}</option>)}</select></div>
         <div className="filter-scroll">
           <button type="button" className={!selectedCategory ? "active" : ""} onClick={() => setSelectedCategory("")}>Todos</button>
           {(catalog?.categories ?? []).map((category) => <button type="button" className={selectedCategory === category.slug ? "active" : ""} onClick={() => setSelectedCategory(category.slug)} key={category.id}>{category.name}</button>)}
@@ -478,6 +490,7 @@ function ProductScreen({ product, category, whatsappPhone, favorite, cartQuantit
         {cartQuantity ? <button className="view-cart-link" type="button" onClick={() => goTo("carrinho")}>Ver meu carrinho</button> : null}
         <button className="whatsapp-cta secondary" type="button" disabled={!whatsappPhone || unavailable} onClick={() => void buy()}>Consultar somente este produto</button>
         <div className="delivery-card"><span>🚚</span><div><strong>Entrega e retirada</strong><p>Entrega própria em São Paulo ou retirada na loja. Outros estados sob consulta.</p></div></div>
+        <Reviews id={product.id} connection={{origin:API_URL,token:getStoredSession()?.token}}/>
         {product.description && <section className="description"><h2>Sobre o produto</h2><p>{product.description}</p></section>}
       </div>
     </main>
@@ -502,15 +515,13 @@ function CartScreen({
   const items = (catalog?.products ?? [])
     .filter((product) => Boolean(cart[product.id]))
     .map((product) => ({ product, quantity: cart[product.id] }));
-  const sendQuote = async () => {
-    const phone = (catalog?.whatsappPhone ?? "").replace(/\D/g, "");
-    if (!phone || !items.length) return;
+  const quoteText = () => {
     const products = items.map(({ product, quantity }) =>
       `• ${quantity}x ${product.name}${product.sku ? ` (cód. ${product.sku})` : ""}`,
     );
     const customer = session ? `\nNome: ${session.user.name}` : "";
     const message = `Olá! Vim pelo aplicativo da AMG e gostaria de solicitar um orçamento:${customer}\n\n${products.join("\n")}\n\nPode confirmar os valores, a disponibilidade e a entrega?`;
-    await Browser.open({ url: `https://wa.me/${phone}?text=${encodeURIComponent(message)}` });
+    return message;
   };
 
   return (
@@ -544,7 +555,7 @@ function CartScreen({
             <section className="cart-summary">
               <div><span>Resumo</span><strong>{itemCountLabel(items.reduce((total, item) => total + item.quantity, 0))}</strong></div>
               <p>Os valores serão informados pela equipe da AMG no atendimento.</p>
-              <button type="button" disabled={!catalog?.whatsappPhone} onClick={() => void sendQuote()}>Enviar orçamento pelo WhatsApp</button>
+              <QuoteFields connection={{origin:API_URL,token:session?.token}} phone={catalog?.whatsappPhone||""} cart={cart} message={quoteText()} open={url=>void Browser.open({url})}/>
               <small>O envio da lista não confirma o pedido. A AMG verificará valores, estoque e entrega.</small>
             </section>
           </>
@@ -575,7 +586,8 @@ export function App() {
   const [checkingAuth, setCheckingAuth] = useState(() => Boolean(getStoredSession()));
   const lastCatalogUpdate = useRef(0);
   const { favorites, toggle } = useFavorites();
-  const { cart, itemCount, add, changeQuantity, remove, clear } = useCart();
+  const { cart, itemCount, add:addItem, changeQuantity, remove, clear } = useCart();
+  const add=(id:string)=>{addItem(id);metric(API_URL,"carrinho",id)};
 
   const load = async () => {
     setLoading(true); setError("");
@@ -678,12 +690,13 @@ export function App() {
 
   return (
     <div className="app-shell">
+      <Visit origin={API_URL}/>
       {error && <div className="offline-banner"><span>{catalog && error !== "Não foi possível abrir esse produto." ? "Mostrando o último catálogo salvo." : error}</span><button type="button" onClick={() => void load()}><RefreshIcon/> Tentar novamente</button></div>}
       {tab === "inicio" && <HomeScreen catalog={catalog} loading={loading} favorites={favorites} cart={cart} toggleFavorite={toggle} addToCart={add} selectCategory={selectCategory} session={session}/>}
       {tab === "catalogo" && <CatalogScreen catalog={catalog} loading={loading} favorites={favorites} cart={cart} toggleFavorite={toggle} addToCart={add} selectedCategory={selectedCategory} setSelectedCategory={setSelectedCategory}/>}
       {tab === "favoritos" && <FavoritesScreen catalog={catalog} favorites={favorites} cart={cart} toggleFavorite={toggle} addToCart={add}/>}
       {tab === "carrinho" && <CartScreen catalog={catalog} cart={cart} session={session} changeQuantity={changeQuantity} remove={remove} clear={clear}/>}
-      {tab === "conta" && <AccountScreen session={session} checking={checkingAuth} onLogin={handleLogin} onLogout={handleLogout}/>}
+      {tab === "conta" && <AccountScreen shop={catalog?.shop} session={session} checking={checkingAuth} onLogin={handleLogin} onLogout={handleLogout}/>}
       <BottomNav active={tab} cartCount={itemCount}/>
     </div>
   );

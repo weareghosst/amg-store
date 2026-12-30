@@ -10,10 +10,6 @@ import {
   toMobileCategory,
   toMobileProduct,
 } from "@/lib/mobile-api";
-import {
-  combinarCategorias,
-  combinarProdutos,
-} from "@/data/produtos-recebidos";
 
 export const dynamic = "force-dynamic";
 
@@ -49,8 +45,8 @@ export async function GET(
     console.error(`[api/mobile/produtos/${slug}] banco indisponível:`, error);
   }
 
-  const allCategories = combinarCategorias(categoryList);
-  const product = combinarProdutos(productRows, allCategories).find(
+  const allCategories = categoryList;
+  const product = productRows.find(
     (item) => item.slug === slug,
   );
 

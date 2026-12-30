@@ -1,23 +1,23 @@
 "use client";
 
+import {shopRequest} from "../../shared/customer";
 import { useState } from "react";
 
 export function NewsletterForm() {
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState<"idle" | "success" | "error">("idle");
 
-  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+  const [busy,wait]=useState(false);
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
     if (!valid) {
       setStatus("error");
       return;
     }
-    // TODO: decidir mecanismo da newsletter (persistência no banco ou
-    // integração futura de e-mail marketing). Por enquanto só simula o
-    // sucesso para validar o fluxo visual.
-    setStatus("success");
-    setEmail("");
+    wait(true);
+    try{await shopRequest({},{op:"newsletter",email});setStatus("success");setEmail("")}
+    catch{setStatus("error")}finally{wait(false)}
   }
 
   return (
@@ -26,7 +26,7 @@ export function NewsletterForm() {
         Newsletter
       </p>
       <p className="mt-2 text-sm text-white/70">
-        Receba ofertas e novidades no seu e-mail.
+        Ao assinar, você aceita receber ofertas por e-mail. Peça o cancelamento pelo WhatsApp.
       </p>
       <form
         onSubmit={handleSubmit}
@@ -44,7 +44,7 @@ export function NewsletterForm() {
           className="w-full rounded-lg border border-white/15 bg-white/10 px-3 py-2 text-sm text-white placeholder:text-white/50 focus:border-brand-green focus:outline-none focus:ring-1 focus:ring-brand-green"
         />
         <button
-          type="submit"
+          type="submit" disabled={busy}
           className="shrink-0 rounded-lg bg-brand-green px-4 py-2 text-sm font-semibold text-brand-navy transition hover:brightness-110"
         >
           Assinar
@@ -56,9 +56,7 @@ export function NewsletterForm() {
         </p>
       )}
       {status === "error" && (
-        <p className="mt-2 text-sm text-red-300">
-          Digite um e-mail válido.
-        </p>
+        <p className="mt-2 text-sm text-red-300">Confira o e-mail ou tente novamente mais tarde.</p>
       )}
     </div>
   );

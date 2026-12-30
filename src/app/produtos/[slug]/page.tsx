@@ -1,3 +1,4 @@
+import {Reviews} from "../../../../shared/customer";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -8,10 +9,6 @@ import { categories, products } from "@/db/schema";
 import { formatBRL } from "@/lib/money";
 import { WhatsAppBuy } from "@/components/whatsapp-buy";
 import { AddToQuote } from "@/components/add-to-quote";
-import {
-  combinarCategorias,
-  combinarProdutos,
-} from "@/data/produtos-recebidos";
 import { absoluteSiteUrl } from "@/lib/site-url";
 import { ProductGallery } from "@/components/product-gallery";
 import { FavoriteButton } from "@/components/favorite-button";
@@ -36,8 +33,7 @@ const carregarProduto = cache(async (slug: string) => {
     console.error(`[produtos/${slug}] banco indisponível:`, err);
   }
 
-  categoryList = combinarCategorias(categoryList);
-  const product = combinarProdutos(productList, categoryList).find(
+  const product = productList.find(
     (item) => item.slug === slug,
   );
   const category = product
@@ -202,11 +198,11 @@ export default async function ProductPage({
               🚚 Entrega própria em São Paulo e retirada na loja.
             </p>
             <p>
-              📦 Para os demais estados, combinamos o envio com você pelo
-              WhatsApp.
+              Confirme a área atendida e o prazo pelo WhatsApp.
             </p>
           </div>
 
+          <Reviews id={product.id} connection={{}}/>
           {product.description && (
             <div className="prose prose-slate max-w-none whitespace-pre-line text-slate-600">
               <h2 className="text-lg font-bold text-slate-800">Descrição</h2>

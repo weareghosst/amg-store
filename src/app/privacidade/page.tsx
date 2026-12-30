@@ -1,3 +1,4 @@
+import { brazilPhone, displayPhone } from "../../../shared/store";
 import type { Metadata } from "next";
 import { getStoreSettings, DEFAULT_SETTINGS } from "@/lib/settings";
 
@@ -77,6 +78,9 @@ export default async function PrivacidadePage() {
               <strong>Dados de navegação:</strong> cookies e informações
               técnicas (como páginas visitadas), coletados apenas mediante o seu
               consentimento.
+            </li>
+            <li>
+              O cadastro para ofertas guarda seu e-mail até o cancelamento. A loja registra solicitações de orçamento, dados de entrega, itens, observações e andamento para atendimento. As listas de favoritos e carrinho são copiadas para a conta quando você escolhe sincronizar. Avaliações podem ser publicadas após moderação, sem seu nome. Contadores de acessos e de interesse em produtos são agregados por dia. A contagem de inscrições usa um resumo do identificador, sem guardar o token completo.
             </li>
             <li>
               Ao ativar os avisos de produtos, seu navegador ou aplicativo
@@ -211,16 +215,16 @@ export default async function PrivacidadePage() {
                 </a>
               </li>
             )}
-            {settings.storePhone && (
+            {brazilPhone(settings.storePhone) && (
               <li>
                 WhatsApp:{" "}
                 <a
-                  href={`https://wa.me/55${settings.storePhone.replace(/\D/g, "")}`}
+                  href={`https://wa.me/${brazilPhone(settings.storePhone)}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="font-medium text-brand-blue underline"
                 >
-                  {settings.storePhone}
+                  {displayPhone(settings.storePhone)}
                 </a>
               </li>
             )}

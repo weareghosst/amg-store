@@ -50,6 +50,7 @@ export default async function AdminDashboard() {
   return (
     <div>
       <h1 className="text-2xl font-bold text-slate-800">Visão geral</h1>
+      <Link className="mt-3 inline-block font-bold text-brand-blue" href="/admin/operacao">Orçamentos, avisos e relatórios →</Link>
 
       <div className="mt-4 grid gap-3 sm:grid-cols-3">
         <div className="rounded-xl border border-slate-200 bg-white p-4">
